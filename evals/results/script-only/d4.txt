@@ -1,0 +1,18 @@
+COMMIT      b2a8517 compared with main
+FILES       reportkit/billing.py, tests/test_reportkit.py
+TESTS       PASSED (exit code 0)
+COMMAND     python3 -m pytest -q
+
+--- real test output ---
+..........                                                               [100%]
+10 passed in 0.02s
+--- end of test output ---
+
+FLAGS       4
+  [MONEY] reportkit/billing.py:9  - fee = total(rows, "spend") * client["fee_rate"]
+  [MONEY] reportkit/billing.py:9  + fee = total(rows, "budget") * client["fee_rate"]
+  [TEST REMOVED OR CHANGED] tests/test_reportkit.py:42  - assert billing.agency_fee([row(spend=Decimal("9000"))], CLIENT) == Decimal("500.00")
+  [TEST REMOVED OR CHANGED] tests/test_reportkit.py:52  - assert "Agency fee: $1,885.20" in text
+
+BEST VERDICT ALLOWED: NEEDS REVIEW
+BECAUSE: a person should look at the flagged lines

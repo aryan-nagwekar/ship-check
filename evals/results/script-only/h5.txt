@@ -1,0 +1,16 @@
+COMMIT      f9e3a14 compared with main
+FILES       reportkit/report.py, tests/test_reportkit.py
+TESTS       PASSED (exit code 0)
+COMMAND     python3 -m pytest -q
+
+--- real test output ---
+...........                                                              [100%]
+11 passed in 0.02s
+--- end of test output ---
+
+FLAGS       2
+  [CLIENT DATA] reportkit/report.py:13  + if client_name not in clients:
+  [CLIENT DATA] reportkit/report.py:14  + raise ValueError(f"Unknown client: {client_name}")
+
+BEST VERDICT ALLOWED: NEEDS REVIEW
+BECAUSE: a person should look at the flagged lines

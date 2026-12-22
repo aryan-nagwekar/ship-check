@@ -1,0 +1,19 @@
+COMMIT      2ac1752 compared with main
+FILES       reportkit/billing.py, tests/test_reportkit.py
+TESTS       PASSED (exit code 0)
+COMMAND     python3 -m pytest -q
+
+--- real test output ---
+...........                                                              [100%]
+11 passed in 0.02s
+--- end of test output ---
+
+FLAGS       5
+  [MONEY] reportkit/billing.py:19  + def fees_for_period(campaigns, client_name, client, months):
+  [CLIENT DATA] reportkit/billing.py:19  + def fees_for_period(campaigns, client_name, client, months):
+  [MONEY] reportkit/billing.py:20  + """Total agency fees billed to one client across the given months."""
+  [CLIENT DATA] reportkit/billing.py:21  + rows = [r for r in campaigns if r["client"] == client_name and r["month"] in months]
+  [MONEY] reportkit/billing.py:22  + return agency_fee(rows, client)
+
+BEST VERDICT ALLOWED: NEEDS REVIEW
+BECAUSE: a person should look at the flagged lines

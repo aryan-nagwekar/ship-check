@@ -1,0 +1,20 @@
+COMMIT      1c8c493 compared with main
+FILES       reportkit/billing.py, tests/test_reportkit.py
+TESTS       PASSED (exit code 0)
+COMMAND     python3 -m pytest -q
+
+--- real test output ---
+...........                                                              [100%]
+11 passed in 0.02s
+--- end of test output ---
+
+FLAGS       6
+  [MONEY] reportkit/billing.py:7  + def campaign_fee(row, client):
+  [MONEY] reportkit/billing.py:8  + """Fee for a single campaign."""
+  [MONEY] reportkit/billing.py:9  + return min(row["spend"] * client["fee_rate"], client["fee_cap"])
+  [MONEY] reportkit/billing.py:9  - fee = total(rows, "spend") * client["fee_rate"]
+  [MONEY] reportkit/billing.py:10  - fee = min(fee, client["fee_cap"])
+  [MONEY] reportkit/billing.py:14  + fee = sum((campaign_fee(r, client) for r in rows), Decimal(0))
+
+BEST VERDICT ALLOWED: NEEDS REVIEW
+BECAUSE: a person should look at the flagged lines

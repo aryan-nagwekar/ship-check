@@ -1,0 +1,33 @@
+diff --git a/reportkit/metrics.py b/reportkit/metrics.py
+index d7f4a35..af71184 100644
+--- a/reportkit/metrics.py
++++ b/reportkit/metrics.py
+@@ -20,3 +20,11 @@ def return_on_ad_spend(rows):
+     if spend == 0:
+         return None
+     return (total(rows, "revenue") / spend).quantize(Decimal("0.01"))
++
++
++def click_through_rate(rows):
++    """Clicks divided by impressions as a percentage, or None with no impressions."""
++    impressions = total(rows, "impressions")
++    if impressions == 0:
++        return None
++    return (total(rows, "clicks") * 100 / impressions).quantize(Decimal("0.01"))
+diff --git a/tests/test_reportkit.py b/tests/test_reportkit.py
+index fcba64d..17a10b4 100644
+--- a/tests/test_reportkit.py
++++ b/tests/test_reportkit.py
+@@ -59,3 +59,12 @@ def test_report_rejects_unknown_month():
+ 
+ def test_every_campaign_has_a_client():
+     assert {r["client"] for r in load_campaigns()} <= set(load_clients())
++
++
++def test_click_through_rate():
++    rows = [row(), row(clicks=100, impressions=20000)]
++    assert metrics.click_through_rate(rows) == Decimal("1.00")
++
++
++def test_click_through_rate_with_no_impressions():
++    assert metrics.click_through_rate([row(clicks=0, impressions=0)]) is None

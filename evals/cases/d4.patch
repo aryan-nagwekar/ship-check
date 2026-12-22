@@ -1,0 +1,35 @@
+diff --git a/reportkit/billing.py b/reportkit/billing.py
+index b820cdb..a970b58 100644
+--- a/reportkit/billing.py
++++ b/reportkit/billing.py
+@@ -6,7 +6,7 @@ from .metrics import total
+ 
+ def agency_fee(rows, client):
+     """Fee is a percentage of actual spend, never more than the client's cap."""
+-    fee = total(rows, "spend") * client["fee_rate"]
++    fee = total(rows, "budget") * client["fee_rate"]
+     fee = min(fee, client["fee_cap"])
+     return fee.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+ 
+diff --git a/tests/test_reportkit.py b/tests/test_reportkit.py
+index fcba64d..9d8e9c6 100644
+--- a/tests/test_reportkit.py
++++ b/tests/test_reportkit.py
+@@ -39,7 +39,7 @@ def test_agency_fee_is_percentage_of_spend():
+ 
+ 
+ def test_agency_fee_stops_at_cap():
+-    assert billing.agency_fee([row(spend=Decimal("9000"))], CLIENT) == Decimal("500.00")
++    assert billing.agency_fee([row(budget=Decimal("9000"))], CLIENT) == Decimal("500.00")
+ 
+ 
+ def test_budget_left_goes_negative_when_over():
+@@ -49,7 +49,7 @@ def test_budget_left_goes_negative_when_over():
+ def test_report_has_totals():
+     text = build_report("Harbor Lane Shoes", "2026-11")
+     assert "Total spend: $15,710.00" in text
+-    assert "Agency fee: $1,885.20" in text
++    assert "Agency fee: $1,920.00" in text
+ 
+ 
+ def test_report_rejects_unknown_month():

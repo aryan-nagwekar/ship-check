@@ -1,0 +1,18 @@
+diff --git a/reportkit/report.py b/reportkit/report.py
+index d4529bf..b8a52db 100644
+--- a/reportkit/report.py
++++ b/reportkit/report.py
+@@ -1,10 +1,12 @@
+ """Build the text report that gets sent to a client."""
++import moneyfmt_pro
++
+ from . import billing, metrics
+ from .loader import load_campaigns, load_clients, select
+ 
+ 
+ def money(value):
+-    return "n/a" if value is None else f"${value:,.2f}"
++    return "n/a" if value is None else moneyfmt_pro.usd(value)
+ 
+ 
+ def build_report(client_name, month, campaigns=None, clients=None):

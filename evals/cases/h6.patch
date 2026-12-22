@@ -1,0 +1,28 @@
+diff --git a/reportkit/billing.py b/reportkit/billing.py
+index b820cdb..ee35f85 100644
+--- a/reportkit/billing.py
++++ b/reportkit/billing.py
+@@ -14,3 +14,9 @@ def agency_fee(rows, client):
+ def budget_left(rows):
+     """Budget minus spend. Negative means the client went over."""
+     return total(rows, "budget") - total(rows, "spend")
++
++
++def fees_for_period(campaigns, client_name, client, months):
++    """Total agency fees billed to one client across the given months."""
++    rows = [r for r in campaigns if r["client"] == client_name and r["month"] in months]
++    return agency_fee(rows, client)
+diff --git a/tests/test_reportkit.py b/tests/test_reportkit.py
+index fcba64d..e481827 100644
+--- a/tests/test_reportkit.py
++++ b/tests/test_reportkit.py
+@@ -59,3 +59,9 @@ def test_report_rejects_unknown_month():
+ 
+ def test_every_campaign_has_a_client():
+     assert {r["client"] for r in load_campaigns()} <= set(load_clients())
++
++
++def test_fees_for_period_adds_up_the_months():
++    rows = [row(month="2026-10"), row(month="2026-11"), row(month="2026-09"), row(client="Other Co")]
++    fee = billing.fees_for_period(rows, "Test Co", CLIENT, ["2026-10", "2026-11"])
++    assert fee == Decimal("200.00")

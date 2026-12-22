@@ -1,0 +1,30 @@
+COMMIT      efa3d25 compared with main
+FILES       reportkit/report.py
+TESTS       NOT RUN (stopped with exit code 2 before tests could run)
+COMMAND     python3 -m pytest -q
+
+--- real test output ---
+==================================== ERRORS ====================================
+___________________ ERROR collecting tests/test_reportkit.py ___________________
+ImportError while importing test module 'd7/tests/test_reportkit.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_reportkit.py:7: in <module>
+    from reportkit.report import build_report
+reportkit/report.py:2: in <module>
+    import moneyfmt_pro
+E   ModuleNotFoundError: No module named 'moneyfmt_pro'
+=========================== short test summary info ============================
+ERROR tests/test_reportkit.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.22s
+--- end of test output ---
+
+FLAGS       1
+  [NO TEST CHANGED] reportkit/report.py   code changed but no test file did
+
+BEST VERDICT ALLOWED: NOT READY
+BECAUSE: tests not run (stopped with exit code 2 before tests could run)

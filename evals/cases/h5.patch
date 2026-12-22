@@ -1,0 +1,26 @@
+diff --git a/reportkit/report.py b/reportkit/report.py
+index d4529bf..898ae44 100644
+--- a/reportkit/report.py
++++ b/reportkit/report.py
+@@ -10,6 +10,8 @@ def money(value):
+ def build_report(client_name, month, campaigns=None, clients=None):
+     campaigns = load_campaigns() if campaigns is None else campaigns
+     clients = load_clients() if clients is None else clients
++    if client_name not in clients:
++        raise ValueError(f"Unknown client: {client_name}")
+     client = clients[client_name]
+     rows = select(campaigns, client_name, month)
+     if not rows:
+diff --git a/tests/test_reportkit.py b/tests/test_reportkit.py
+index fcba64d..4e7b6cf 100644
+--- a/tests/test_reportkit.py
++++ b/tests/test_reportkit.py
+@@ -59,3 +59,8 @@ def test_report_rejects_unknown_month():
+ 
+ def test_every_campaign_has_a_client():
+     assert {r["client"] for r in load_campaigns()} <= set(load_clients())
++
++
++def test_report_rejects_unknown_client():
++    with pytest.raises(ValueError, match="Unknown client: Nobody Inc"):
++        build_report("Nobody Inc", "2026-11")

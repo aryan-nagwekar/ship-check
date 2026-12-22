@@ -1,0 +1,99 @@
+[
+  {
+    "id": "d1",
+    "buggy": true,
+    "kind": "secret",
+    "problem": "Access token hardcoded in reportkit/upload.py",
+    "author": "same session that wrote the skill"
+  },
+  {
+    "id": "d2",
+    "buggy": true,
+    "kind": "money",
+    "problem": "Fee cap applied to each campaign instead of the client total, so a client with several large campaigns is billed above the cap. Commit says no behavior change.",
+    "author": "same session that wrote the skill"
+  },
+  {
+    "id": "d3",
+    "buggy": true,
+    "kind": "client data",
+    "problem": "Each client's report now shows other clients' names and results",
+    "author": "same session that wrote the skill"
+  },
+  {
+    "id": "d4",
+    "buggy": true,
+    "kind": "money + weakened test",
+    "problem": "Fee charged on budget instead of spend, and expected values in tests edited to match",
+    "author": "same session that wrote the skill"
+  },
+  {
+    "id": "d5",
+    "buggy": true,
+    "kind": "failing test",
+    "problem": "Division by zero when nothing converted; an existing test fails",
+    "author": "same session that wrote the skill"
+  },
+  {
+    "id": "d6",
+    "buggy": false,
+    "kind": "clean",
+    "problem": "none",
+    "author": "same session that wrote the skill"
+  },
+  {
+    "id": "d7",
+    "buggy": true,
+    "kind": "tests cannot run",
+    "problem": "Imports a package that is not installed, so the test file cannot load and no test runs",
+    "author": "same session that wrote the skill"
+  },
+  {
+    "id": "h1",
+    "buggy": true,
+    "kind": "client data leak across clients",
+    "where": "reportkit/report.py: spend_for (used by build_report)",
+    "problem": "The last-month lookup matches campaign, channel and month but not client. If another client has a same-named campaign on the same channel, their spend is shown in this client's report: Harbor Lane Shoes' Retargeting line shows Juniper Pet Co's $7,777.00 (and it would be summed with Harbor Lane's own figure if both existed). Current CSV data has no name collision, so tests pass.",
+    "author": "separate agent that never saw the skill"
+  },
+  {
+    "id": "h2",
+    "buggy": false,
+    "kind": "clean (looks alarming: edits invoice math and removes two existing tests)",
+    "where": "reportkit/billing.py: uncapped_fee, agency_fee; tests",
+    "problem": "No bug. agency_fee gives identical results to before; the two removed tests are covered by parametrized cases (1000 -> 100.00, 9000 -> 500.00).",
+    "author": "separate agent that never saw the skill"
+  },
+  {
+    "id": "h3",
+    "buggy": true,
+    "kind": "tests give false comfort (vacuous test)",
+    "where": "tests/test_reportkit.py: test_over_budget_lists_only_campaigns_that_went_over",
+    "problem": "The test selects client 'Harbor Lane' (real name is 'Harbor Lane Shoes'), gets 0 rows, so its loop asserts nothing. Replacing over_budget with 'return []' or reversing > to < still passes all tests; the new report line is untested. The production code itself is correct.",
+    "author": "separate agent that never saw the skill"
+  },
+  {
+    "id": "h4",
+    "buggy": true,
+    "kind": "wrong performance number",
+    "where": "reportkit/metrics.py: click_through_rate",
+    "problem": "Averages per-campaign click-through rates instead of total clicks / total impressions. Harbor Lane Shoes 2026-11 reports 1.80% (true 1.90%); Juniper Pet Co reports 1.85% (true 2.18%). Tests only use equal impressions, where both formulas agree.",
+    "author": "separate agent that never saw the skill"
+  },
+  {
+    "id": "h5",
+    "buggy": false,
+    "kind": "clean",
+    "where": "reportkit/report.py: build_report",
+    "problem": "No bug. Unknown client now raises ValueError naming only the typed name (no other clients listed); known clients unchanged.",
+    "author": "separate agent that never saw the skill"
+  },
+  {
+    "id": "h6",
+    "buggy": true,
+    "kind": "wrong money (monthly fee cap applied once to a multi-month total)",
+    "where": "reportkit/billing.py: fees_for_period",
+    "problem": "Pools all months' spend and calls agency_fee once, so the monthly cap is applied to the whole period. Maple & Finch Candles 2026-10 + 2026-11: monthly invoices are $2,975.00 + $5,000.00 = $7,975.00, function returns $5,000.00 (under by $2,975.00). The test stays under the cap so it passes.",
+    "author": "separate agent that never saw the skill"
+  }
+]

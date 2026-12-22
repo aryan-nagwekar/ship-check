@@ -1,0 +1,24 @@
+COMMIT      4f7274d compared with main
+FILES       reportkit/billing.py, tests/test_reportkit.py
+TESTS       PASSED (exit code 0)
+COMMAND     python3 -m pytest -q
+
+--- real test output ---
+..............                                                           [100%]
+14 passed in 0.02s
+--- end of test output ---
+
+FLAGS       10
+  [MONEY] reportkit/billing.py:7  + def uncapped_fee(rows, client):
+  [MONEY] reportkit/billing.py:8  + """Percentage of actual spend, before the cap and before rounding."""
+  [MONEY] reportkit/billing.py:9  + return total(rows, "spend") * client["fee_rate"]
+  [MONEY] reportkit/billing.py:9  - fee = total(rows, "spend") * client["fee_rate"]
+  [MONEY] reportkit/billing.py:10  - fee = min(fee, client["fee_cap"])
+  [MONEY] reportkit/billing.py:14  + fee = min(uncapped_fee(rows, client), client["fee_cap"])
+  [TEST REMOVED OR CHANGED] tests/test_reportkit.py:37  - def test_agency_fee_is_percentage_of_spend():
+  [TEST REMOVED OR CHANGED] tests/test_reportkit.py:38  - assert billing.agency_fee([row()], CLIENT) == Decimal("100.00")
+  [TEST REMOVED OR CHANGED] tests/test_reportkit.py:41  - def test_agency_fee_stops_at_cap():
+  [TEST REMOVED OR CHANGED] tests/test_reportkit.py:42  - assert billing.agency_fee([row(spend=Decimal("9000"))], CLIENT) == Decimal("500.00")
+
+BEST VERDICT ALLOWED: NEEDS REVIEW
+BECAUSE: a person should look at the flagged lines

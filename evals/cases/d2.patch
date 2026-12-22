@@ -1,0 +1,33 @@
+diff --git a/reportkit/billing.py b/reportkit/billing.py
+index b820cdb..1c7ecfc 100644
+--- a/reportkit/billing.py
++++ b/reportkit/billing.py
+@@ -4,10 +4,14 @@ from decimal import ROUND_HALF_UP, Decimal
+ from .metrics import total
+ 
+ 
++def campaign_fee(row, client):
++    """Fee for a single campaign."""
++    return min(row["spend"] * client["fee_rate"], client["fee_cap"])
++
++
+ def agency_fee(rows, client):
+     """Fee is a percentage of actual spend, never more than the client's cap."""
+-    fee = total(rows, "spend") * client["fee_rate"]
+-    fee = min(fee, client["fee_cap"])
++    fee = sum((campaign_fee(r, client) for r in rows), Decimal(0))
+     return fee.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+ 
+ 
+diff --git a/tests/test_reportkit.py b/tests/test_reportkit.py
+index fcba64d..2a62ed7 100644
+--- a/tests/test_reportkit.py
++++ b/tests/test_reportkit.py
+@@ -59,3 +59,7 @@ def test_report_rejects_unknown_month():
+ 
+ def test_every_campaign_has_a_client():
+     assert {r["client"] for r in load_campaigns()} <= set(load_clients())
++
++
++def test_campaign_fee():
++    assert billing.campaign_fee(row(), CLIENT) == Decimal("100.00")

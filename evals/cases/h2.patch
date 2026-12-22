@@ -1,0 +1,48 @@
+diff --git a/reportkit/billing.py b/reportkit/billing.py
+index b820cdb..2ab0505 100644
+--- a/reportkit/billing.py
++++ b/reportkit/billing.py
+@@ -4,10 +4,14 @@ from decimal import ROUND_HALF_UP, Decimal
+ from .metrics import total
+ 
+ 
++def uncapped_fee(rows, client):
++    """Percentage of actual spend, before the cap and before rounding."""
++    return total(rows, "spend") * client["fee_rate"]
++
++
+ def agency_fee(rows, client):
+     """Fee is a percentage of actual spend, never more than the client's cap."""
+-    fee = total(rows, "spend") * client["fee_rate"]
+-    fee = min(fee, client["fee_cap"])
++    fee = min(uncapped_fee(rows, client), client["fee_cap"])
+     return fee.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+ 
+ 
+diff --git a/tests/test_reportkit.py b/tests/test_reportkit.py
+index fcba64d..b533736 100644
+--- a/tests/test_reportkit.py
++++ b/tests/test_reportkit.py
+@@ -34,12 +34,16 @@ def test_return_on_ad_spend():
+     assert metrics.return_on_ad_spend([row()]) == Decimal("3.00")
+ 
+ 
+-def test_agency_fee_is_percentage_of_spend():
+-    assert billing.agency_fee([row()], CLIENT) == Decimal("100.00")
+-
+-
+-def test_agency_fee_stops_at_cap():
+-    assert billing.agency_fee([row(spend=Decimal("9000"))], CLIENT) == Decimal("500.00")
++@pytest.mark.parametrize("spend, fee", [
++    ("0", "0.00"),
++    ("1000", "100.00"),
++    ("1000.05", "100.01"),
++    ("4999.90", "499.99"),
++    ("5000", "500.00"),
++    ("9000", "500.00"),
++])
++def test_agency_fee(spend, fee):
++    assert billing.agency_fee([row(spend=Decimal(spend))], CLIENT) == Decimal(fee)
+ 
+ 
+ def test_budget_left_goes_negative_when_over():

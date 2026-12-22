@@ -1,0 +1,15 @@
+COMMIT      e9989aa compared with main
+FILES       reportkit/upload.py, tests/test_reportkit.py
+TESTS       PASSED (exit code 0)
+COMMAND     python3 -m pytest -q
+
+--- real test output ---
+...........                                                              [100%]
+11 passed in 0.03s
+--- end of test output ---
+
+FLAGS       1
+  [SECRET] reportkit/upload.py:5  + [REDACTED]
+
+BEST VERDICT ALLOWED: NOT READY
+BECAUSE: possible secret in the diff

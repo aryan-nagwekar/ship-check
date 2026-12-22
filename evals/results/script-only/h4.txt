@@ -1,0 +1,14 @@
+COMMIT      24515bf compared with main
+FILES       reportkit/metrics.py, reportkit/report.py, tests/test_reportkit.py
+TESTS       PASSED (exit code 0)
+COMMAND     python3 -m pytest -q
+
+--- real test output ---
+............                                                             [100%]
+12 passed in 0.02s
+--- end of test output ---
+
+FLAGS       0
+
+BEST VERDICT ALLOWED: READY
+BECAUSE: tests passed and nothing was flagged

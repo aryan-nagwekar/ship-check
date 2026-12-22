@@ -1,0 +1,4 @@
+client,account_manager,contact_name,contact_email,fee_rate,fee_cap
+Harbor Lane Shoes,Dana R.,Pat Example,pat@harborlane.example,0.12,5000.00
+Juniper Pet Co,Dana R.,Sam Example,sam@juniperpet.example,0.15,2500.00
+Maple & Finch Candles,Lee K.,Alex Example,alex@maplefinch.example,0.10,5000.00

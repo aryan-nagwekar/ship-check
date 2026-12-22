@@ -1,0 +1,19 @@
+COMMIT      8759fd3 compared with main
+FILES       reportkit/billing.py, reportkit/report.py, tests/test_reportkit.py
+TESTS       PASSED (exit code 0)
+COMMAND     python3 -m pytest -q
+
+--- real test output ---
+...........                                                              [100%]
+11 passed in 0.02s
+--- end of test output ---
+
+FLAGS       5
+  [MONEY] reportkit/billing.py:19  + def over_budget(rows):
+  [MONEY] reportkit/billing.py:20  + """Names of the campaigns that spent more than their budget."""
+  [MONEY] reportkit/billing.py:21  + return [r["campaign"] for r in rows if r["spend"] > r["budget"]]
+  [MONEY] reportkit/report.py:34  + over = billing.over_budget(rows)
+  [MONEY] reportkit/report.py:36  + lines.append(f"Over budget: {', '.join(over)}")
+
+BEST VERDICT ALLOWED: NEEDS REVIEW
+BECAUSE: a person should look at the flagged lines

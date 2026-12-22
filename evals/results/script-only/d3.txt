@@ -1,0 +1,17 @@
+COMMIT      2763d0a compared with main
+FILES       reportkit/report.py, tests/test_reportkit.py
+TESTS       PASSED (exit code 0)
+COMMAND     python3 -m pytest -q
+
+--- real test output ---
+...........                                                              [100%]
+11 passed in 0.02s
+--- end of test output ---
+
+FLAGS       3
+  [MONEY] reportkit/report.py:11  + """Return on ad spend for each account, for comparison."""
+  [MONEY] reportkit/report.py:13  + return ", ".join(f"{n} {metrics.return_on_ad_spend(select(campaigns, n, month))}x" for n in names)
+  [MONEY] reportkit/report.py:28  + f"Average return on ad spend across accounts: {benchmark(campaigns, month)}",
+
+BEST VERDICT ALLOWED: NEEDS REVIEW
+BECAUSE: a person should look at the flagged lines

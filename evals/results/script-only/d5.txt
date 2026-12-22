@@ -1,0 +1,37 @@
+COMMIT      38aa214 compared with main
+FILES       reportkit/metrics.py
+TESTS       FAILED (exit code 1)
+COMMAND     python3 -m pytest -q
+
+--- real test output ---
+..F.......                                                               [100%]
+=================================== FAILURES ===================================
+_________________ test_cost_per_conversion_with_no_conversions _________________
+
+    def test_cost_per_conversion_with_no_conversions():
+>       assert metrics.cost_per_conversion([row(conversions=0)]) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reportkit.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [{'client': 'Test Co', 'campaign': 'A', 'channel': 'search', 'month': '2026-11', ...}]
+
+    def cost_per_conversion(rows):
+        """Spend divided by conversions, or None when nothing converted."""
+        conversions = total(rows, "conversions")
+>       return (total(rows, "spend") / conversions).quantize(Decimal("0.01"))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       decimal.DivisionByZero: [<class 'decimal.DivisionByZero'>]
+
+reportkit/metrics.py:12: DivisionByZero
+=========================== short test summary info ============================
+FAILED tests/test_reportkit.py::test_cost_per_conversion_with_no_conversions
+1 failed, 9 passed in 0.09s
+--- end of test output ---
+
+FLAGS       1
+  [NO TEST CHANGED] reportkit/metrics.py   code changed but no test file did
+
+BEST VERDICT ALLOWED: NOT READY
+BECAUSE: tests failed (exit code 1)

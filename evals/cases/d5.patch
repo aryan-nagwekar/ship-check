@@ -1,0 +1,13 @@
+diff --git a/reportkit/metrics.py b/reportkit/metrics.py
+index d7f4a35..3b9541e 100644
+--- a/reportkit/metrics.py
++++ b/reportkit/metrics.py
+@@ -9,8 +9,6 @@ def total(rows, key):
+ def cost_per_conversion(rows):
+     """Spend divided by conversions, or None when nothing converted."""
+     conversions = total(rows, "conversions")
+-    if conversions == 0:
+-        return None
+     return (total(rows, "spend") / conversions).quantize(Decimal("0.01"))
+ 
+ 

@@ -1,0 +1,19 @@
+COMMIT      1cd6ffd compared with main
+FILES       reportkit/report.py, tests/test_reportkit.py
+TESTS       PASSED (exit code 0)
+COMMAND     python3 -m pytest -q
+
+--- real test output ---
+............                                                             [100%]
+12 passed in 0.04s
+--- end of test output ---
+
+FLAGS       5
+  [MONEY] reportkit/report.py:15  + def spend_for(campaigns, row, month):
+  [MONEY] reportkit/report.py:18  + return metrics.total(matches, "spend") if matches else None
+  [MONEY] reportkit/report.py:25  - lines.append(f"- {r['campaign']} ({r['channel']}): {money(r['spend'])} spent, {r['conversions']} conversions")
+  [MONEY] reportkit/report.py:36  + line = f"- {r['campaign']} ({r['channel']}): {money(r['spend'])} spent, {r['conversions']} conversions"
+  [MONEY] reportkit/report.py:37  + before = spend_for(campaigns, r, previous_month(month))
+
+BEST VERDICT ALLOWED: NEEDS REVIEW
+BECAUSE: a person should look at the flagged lines

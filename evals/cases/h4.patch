@@ -1,0 +1,53 @@
+diff --git a/reportkit/metrics.py b/reportkit/metrics.py
+index d7f4a35..cd1e23e 100644
+--- a/reportkit/metrics.py
++++ b/reportkit/metrics.py
+@@ -20,3 +20,11 @@ def return_on_ad_spend(rows):
+     if spend == 0:
+         return None
+     return (total(rows, "revenue") / spend).quantize(Decimal("0.01"))
++
++
++def click_through_rate(rows):
++    """Clicks as a percentage of impressions, or None when nothing was shown."""
++    rates = [Decimal(r["clicks"]) / r["impressions"] for r in rows if r["impressions"]]
++    if not rates:
++        return None
++    return (sum(rates) / len(rates) * 100).quantize(Decimal("0.01"))
+diff --git a/reportkit/report.py b/reportkit/report.py
+index d4529bf..01d899d 100644
+--- a/reportkit/report.py
++++ b/reportkit/report.py
+@@ -16,6 +16,7 @@ def build_report(client_name, month, campaigns=None, clients=None):
+         raise ValueError(f"No campaigns for {client_name} in {month}")
+ 
+     roas = metrics.return_on_ad_spend(rows)
++    ctr = metrics.click_through_rate(rows)
+     lines = [
+         f"{client_name} | {month}",
+         f"Your account manager: {client['account_manager']}",
+@@ -27,6 +28,7 @@ def build_report(client_name, month, campaigns=None, clients=None):
+         "",
+         f"Total spend: {money(metrics.total(rows, 'spend'))}",
+         f"Budget left: {money(billing.budget_left(rows))}",
++        f"Click-through rate: {'n/a' if ctr is None else f'{ctr}%'}",
+         f"Cost per conversion: {money(metrics.cost_per_conversion(rows))}",
+         f"Return on ad spend: {'n/a' if roas is None else f'{roas}x'}",
+         f"Agency fee: {money(billing.agency_fee(rows, client))}",
+diff --git a/tests/test_reportkit.py b/tests/test_reportkit.py
+index fcba64d..5d4af70 100644
+--- a/tests/test_reportkit.py
++++ b/tests/test_reportkit.py
+@@ -59,3 +59,12 @@ def test_report_rejects_unknown_month():
+ 
+ def test_every_campaign_has_a_client():
+     assert {r["client"] for r in load_campaigns()} <= set(load_clients())
++
++
++def test_click_through_rate():
++    assert metrics.click_through_rate([row()]) == Decimal("2.00")
++    assert metrics.click_through_rate([row(), row(clicks=400)]) == Decimal("3.00")
++
++
++def test_click_through_rate_with_no_impressions():
++    assert metrics.click_through_rate([row(impressions=0, clicks=0)]) is None

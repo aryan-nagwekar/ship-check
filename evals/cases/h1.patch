@@ -1,0 +1,62 @@
+diff --git a/reportkit/report.py b/reportkit/report.py
+index d4529bf..c4608ab 100644
+--- a/reportkit/report.py
++++ b/reportkit/report.py
+@@ -7,6 +7,17 @@ def money(value):
+     return "n/a" if value is None else f"${value:,.2f}"
+ 
+ 
++def previous_month(month):
++    year, number = map(int, month.split("-"))
++    return f"{year - 1}-12" if number == 1 else f"{year}-{number - 1:02d}"
++
++
++def spend_for(campaigns, row, month):
++    matches = [r for r in campaigns
++               if r["campaign"] == row["campaign"] and r["channel"] == row["channel"] and r["month"] == month]
++    return metrics.total(matches, "spend") if matches else None
++
++
+ def build_report(client_name, month, campaigns=None, clients=None):
+     campaigns = load_campaigns() if campaigns is None else campaigns
+     clients = load_clients() if clients is None else clients
+@@ -22,7 +33,11 @@ def build_report(client_name, month, campaigns=None, clients=None):
+         "",
+     ]
+     for r in rows:
+-        lines.append(f"- {r['campaign']} ({r['channel']}): {money(r['spend'])} spent, {r['conversions']} conversions")
++        line = f"- {r['campaign']} ({r['channel']}): {money(r['spend'])} spent, {r['conversions']} conversions"
++        before = spend_for(campaigns, r, previous_month(month))
++        if before is not None:
++            line += f" (last month: {money(before)} spent)"
++        lines.append(line)
+     lines += [
+         "",
+         f"Total spend: {money(metrics.total(rows, 'spend'))}",
+diff --git a/tests/test_reportkit.py b/tests/test_reportkit.py
+index fcba64d..1c12c71 100644
+--- a/tests/test_reportkit.py
++++ b/tests/test_reportkit.py
+@@ -4,7 +4,7 @@ import pytest
+ 
+ from reportkit import billing, metrics
+ from reportkit.loader import load_campaigns, load_clients, select
+-from reportkit.report import build_report
++from reportkit.report import build_report, previous_month
+ 
+ 
+ def row(**over):
+@@ -59,3 +59,13 @@ def test_report_rejects_unknown_month():
+ 
+ def test_every_campaign_has_a_client():
+     assert {r["client"] for r in load_campaigns()} <= set(load_clients())
++
++
++def test_previous_month_wraps_the_year():
++    assert previous_month("2027-01") == "2026-12"
++    assert previous_month("2026-11") == "2026-10"
++
++
++def test_report_shows_last_month_spend():
++    text = build_report("Maple & Finch Candles", "2026-11")
++    assert "(last month: $29,750.00 spent)" in text

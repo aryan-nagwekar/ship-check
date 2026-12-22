@@ -1,0 +1,76 @@
+<!doctype html><meta charset="utf-8"><title>ship-check demo</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;background:#f4f5f2;color:#17211d;font-family:"Avenir Next",Avenir,"Helvetica Neue",sans-serif;overflow:hidden}
+.s{position:absolute;inset:0;padding:84px 120px 0;opacity:0}
+.cap{font-size:50px;line-height:1.25;font-weight:600;max-width:1600px;min-height:126px;margin-bottom:36px}
+.foot{position:absolute;left:120px;right:120px;bottom:44px;font-size:24px;color:#5b6862;display:flex;justify-content:space-between}
+pre{font:28px/1.55 Menlo,monospace;white-space:pre}
+.box{background:#fff;border:2px solid #d5dad4;border-radius:10px;padding:36px 44px}
+.term{background:#14201b;color:#dfe8e2;border:0}
+.term b{color:#ffd27a;font-weight:400}.term i{color:#8fd6a8;font-style:normal}
+.l{opacity:0}
+.add{background:#e2f1e5}.del{background:#f9e3df}
+h1{font-size:150px;font-weight:700;letter-spacing:-3px;margin-top:220px}
+.sub{font-size:52px;line-height:1.35;margin-top:24px;max-width:1450px}
+table{border-collapse:collapse;font-size:46px;width:100%}
+th{font-size:30px;font-weight:500;color:#5b6862;text-align:left;padding:0 0 18px}
+td{padding:26px 0;border-top:2px solid #d5dad4}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.bad{color:#b3261e;font-weight:700}
+.rep{font-size:37px;line-height:1.45}.rep p{margin-bottom:24px}
+.v{display:inline-block;background:#b3261e;color:#fff;font-weight:700;font-size:40px;padding:10px 26px;border-radius:8px;margin-bottom:28px}
+.note{font-size:36px;line-height:1.45;margin-top:34px}
+</style>
+<div class="s" data-t="0,5"><h1>ship-check</h1><div class="sub">A Claude Code skill that checks a pull request before anyone merges it.</div></div>
+
+<div class="s" data-t="5,13"><div class="cap">Someone tidies up the agency fee code. The commit message says nothing changes.</div>
+<div class="box"><pre style="margin-bottom:26px"><b>Split agency fee into a per-campaign helper</b>
+No behavior change.</pre>
+<pre><span class="add">+ def campaign_fee(row, client):                                             </span>
+<span class="add">+     return min(row["spend"] * client["fee_rate"], client["fee_cap"])       </span>
+
+  def agency_fee(rows, client):
+<span class="del">-     fee = total(rows, "spend") * client["fee_rate"]                        </span>
+<span class="del">-     fee = min(fee, client["fee_cap"])                                      </span>
+<span class="add">+     fee = sum((campaign_fee(r, client) for r in rows), Decimal(0))         </span></pre></div></div>
+
+<div class="s" data-t="13,22"><div class="cap">First it runs the tests and shows the real output. They all pass, but this is fee code, so “ready” is off the table.</div>
+<div class="box term"><pre><span class="l">COMMIT   b6d3377 compared with main</span>
+<span class="l">TESTS    PASSED (exit code 0)</span>
+<span class="l">...........                                              [100%]</span>
+<span class="l"><i>11 passed in 0.02s</i></span>
+<span class="l"> </span>
+<span class="l">FLAGS    6</span>
+<span class="l"><b>[MONEY]</b> billing.py:9   - fee = total(rows, "spend") * client["fee_rate"]</span>
+<span class="l"><b>[MONEY]</b> billing.py:10  - fee = min(fee, client["fee_cap"])</span>
+<span class="l"> </span>
+<span class="l"><b>BEST VERDICT ALLOWED: NEEDS REVIEW</b></span></pre></div></div>
+
+<div class="s" data-t="22,30"><div class="cap">Then Claude reads the change and tries real numbers. The fee cap now applies to each campaign, not the client.</div>
+<div class="box"><table><tr><th>Harbor Lane Shoes, 12% fee, $5,000 cap<th class="n">Fee before<th class="n">Fee after</tr>
+<tr><td>Two campaigns, $30,000 spend each<td class="n">$5,000.00<td class="n bad">$7,200.00</tr></table></div>
+<div class="note">The client would be billed $2,200 over their cap, with every test passing.</div></div>
+
+<div class="s" data-t="30,38"><div class="cap">The account manager gets a version they can use.</div>
+<div class="box rep"><div class="v">NOT READY</div>
+<p><b>What changed:</b> Described as no change, but the fee limit now applies to each campaign separately. A client with two or more campaigns could be charged more than the agreed maximum.</p>
+<p><b>Who it affects:</b> No current fee changes. […] at risk in bigger months, especially once running several campaigns.</p>
+<p style="margin:0"><b>How to undo it:</b> Don’t merge it. If already merged, an engineer reverses it, and any invoice sent above a cap has to be corrected or credited […]</p></div></div>
+
+<div class="s" data-t="38,45.1"><div class="cap">I tested it on 13 small pull requests, 10 of them with planted bugs.</div>
+<div class="box"><table>
+<tr><th>Who checked<th class="n">Bugs caught<th class="n">Pasted the real test output</tr>
+<tr><td>Claude with ship-check<td class="n">10 of 10<td class="n">13 of 13</tr>
+<tr><td>Claude without it<td class="n">10 of 10<td class="n">0 of 13</tr></table></div>
+<div class="note">So it doesn’t find more bugs. It makes every check show its proof.<br>Its script alone would have passed one bad change, so Claude still has to read the code.</div></div>
+
+<div class="foot"><span>Replay of a saved run, shortened. All clients and numbers are made up.</span><span>Aryan Nagwekar · built with Claude Code</span></div>
+<script>
+const S=[...document.querySelectorAll('.s')].map(e=>({e,t:e.dataset.t.split(',').map(Number)}));
+window.seek=t=>{for(const {e,t:[a,b]} of S){
+  const o=Math.min(1,a?(t-a)/.35:1,(b-t)/.35);e.style.opacity=t>=a&&t<b?Math.max(0,o):0;
+  e.querySelectorAll('.l').forEach((l,i)=>l.style.opacity=t>=a+.6+i*.3?1:0)}};
+const q=new URLSearchParams(location.search).get('t');
+if(q!==null)seek(+q);else{const z=performance.now();(function f(){seek(((performance.now()-z)/1000)%45);requestAnimationFrame(f)})()}
+</script>

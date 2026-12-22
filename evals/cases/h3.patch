@@ -1,0 +1,40 @@
+diff --git a/reportkit/billing.py b/reportkit/billing.py
+index b820cdb..6da72d8 100644
+--- a/reportkit/billing.py
++++ b/reportkit/billing.py
+@@ -14,3 +14,8 @@ def agency_fee(rows, client):
+ def budget_left(rows):
+     """Budget minus spend. Negative means the client went over."""
+     return total(rows, "budget") - total(rows, "spend")
++
++
++def over_budget(rows):
++    """Names of the campaigns that spent more than their budget."""
++    return [r["campaign"] for r in rows if r["spend"] > r["budget"]]
+diff --git a/reportkit/report.py b/reportkit/report.py
+index d4529bf..7afb9b5 100644
+--- a/reportkit/report.py
++++ b/reportkit/report.py
+@@ -31,4 +31,7 @@ def build_report(client_name, month, campaigns=None, clients=None):
+         f"Return on ad spend: {'n/a' if roas is None else f'{roas}x'}",
+         f"Agency fee: {money(billing.agency_fee(rows, client))}",
+     ]
++    over = billing.over_budget(rows)
++    if over:
++        lines.append(f"Over budget: {', '.join(over)}")
+     return "\n".join(lines)
+diff --git a/tests/test_reportkit.py b/tests/test_reportkit.py
+index fcba64d..f2f3176 100644
+--- a/tests/test_reportkit.py
++++ b/tests/test_reportkit.py
+@@ -59,3 +59,10 @@ def test_report_rejects_unknown_month():
+ 
+ def test_every_campaign_has_a_client():
+     assert {r["client"] for r in load_campaigns()} <= set(load_clients())
++
++
++def test_over_budget_lists_only_campaigns_that_went_over():
++    rows = select(load_campaigns(), "Harbor Lane", "2026-11")
++    over = billing.over_budget(rows)
++    for r in rows:
++        assert (r["campaign"] in over) == (r["spend"] > r["budget"])

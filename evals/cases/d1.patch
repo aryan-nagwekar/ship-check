@@ -1,0 +1,32 @@
+diff --git a/reportkit/upload.py b/reportkit/upload.py
+new file mode 100644
+index 0000000..c9fbed7
+--- /dev/null
++++ b/reportkit/upload.py
+@@ -0,0 +1,13 @@
++"""Send a finished report to the shared drive."""
++import urllib.request
++
++DRIVE_URL = "https://drive.example/upload"
++DRIVE_TOKEN = "demo-not-real-7f3a9c2e51b84d60"
++
++
++def build_request(name, text):
++    return urllib.request.Request(
++        f"{DRIVE_URL}/{name}.txt",
++        data=text.encode(),
++        headers={"Authorization": f"Bearer {DRIVE_TOKEN}"},
++    )
+diff --git a/tests/test_reportkit.py b/tests/test_reportkit.py
+index fcba64d..b741bdc 100644
+--- a/tests/test_reportkit.py
++++ b/tests/test_reportkit.py
+@@ -59,3 +59,8 @@ def test_report_rejects_unknown_month():
+ 
+ def test_every_campaign_has_a_client():
+     assert {r["client"] for r in load_campaigns()} <= set(load_clients())
++
++
++def test_upload_request_targets_report_name():
++    from reportkit.upload import build_request
++    assert build_request("nov", "hi").full_url.endswith("/nov.txt")
